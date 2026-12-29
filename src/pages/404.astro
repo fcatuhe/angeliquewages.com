@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/url';
+---
+
+<BaseLayout title="Page not found / Angelique Wages" noindex={true}>
+  <div class="editorial-wrap">
+    <p class="editorial-eyebrow">404</p>
+    <h1 class="project-headline">PAGE NOT FOUND</h1>
+    <div class="project-copy">
+      <p>
+        This page does not exist. <a href={withBase('/')}>Return to portfolio</a>.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

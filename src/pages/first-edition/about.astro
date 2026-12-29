@@ -1,0 +1,66 @@
+---
+import FirstEditionLayout from '../../layouts/FirstEditionLayout.astro';
+import { siteConfig } from '../../data/site';
+import { withBase } from '../../lib/url';
+---
+
+<FirstEditionLayout title="ABOUT / Angélique Wages | Word Director">
+  <hr class="fe-hr" />
+  <header class="fe-page-head">
+    <h1><a href={withBase('/first-edition/')}>ABOUT</a> ME</h1>
+    <a class="fe-close" href={withBase('/first-edition/')} aria-label="Back to First Edition">&times;</a>
+  </header>
+  <hr class="fe-hr" />
+
+  <main class="fe-split">
+    <div>
+      <img
+        class="fe-about-photo"
+        src={withBase('/media/first-edition/about-angelique.webp')}
+        alt="Angélique Wages portrait"
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+    <div class="fe-copy">
+      <p>
+        Hi! I'm a French-Filipina concepter and copywriter. This means I take eating very seriously and actually enjoy
+        karaoke. It also means I can work in French and English. I started my career in Germany, but didn't speak
+        German at the time so my first clients were international: Hyundai, Mercedes, Kia...
+      </p>
+      <p>Then I learned German and moved back to Paris ¯_(ツ)_/¯</p>
+      <p>
+        Aaaanyway. Now I work on 360 and social media campaigns for brands like McDonald's 🍔, BIC, and more which you
+        will find here.
+      </p>
+      <p><a href={siteConfig.emailNav} style="text-decoration: underline;">{siteConfig.emailNav.replace('mailto:', '')}</a></p>
+
+      <div class="fe-exp">
+        <p><strong>EXPERIENCE</strong></p>
+        <p>
+          <strong>TBWA (Omnicom), Paris</strong><br />
+          Senior Creative Copywriter<br />
+          Clients: Peugeot, Air France Business, McDonald’s, Nissan<br />
+          November 2022-Present
+        </p>
+        <p>
+          <strong>Media.Monks, Paris</strong><br />
+          Senior Creative Copywriter<br />
+          Clients: BMW, MINI<br />
+          June 2021-Nov 2022
+        </p>
+        <p>
+          <strong>Jung von Matt, Stuttgart</strong><br />
+          Copywriter, Junior Copywriter<br />
+          Clients: Hyundai, Genesis, Kia, Kärcher, Goldwell<br />
+          Feb 2017-June 2021
+        </p>
+        <p>
+          <strong>Mercedes-Benz AG, Stuttgart</strong><br />
+          Marketing intern<br />
+          Mars-Sept 2015
+        </p>
+      </div>
+    </div>
+  </main>
+</FirstEditionLayout>

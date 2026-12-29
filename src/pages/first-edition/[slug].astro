@@ -1,0 +1,143 @@
+---
+import FirstEditionLayout from '../../layouts/FirstEditionLayout.astro';
+import { firstEditionProjects } from '../../data/firstEdition';
+import { withBase } from '../../lib/url';
+
+export function getStaticPaths() {
+  return firstEditionProjects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+---
+
+<FirstEditionLayout title={`${project.headline} / Angélique Wages | Word Director`}>
+  <hr class="fe-hr" />
+  <header class="fe-page-head">
+    <h1>{project.headline}</h1>
+    <a class="fe-close" href={withBase('/first-edition/')} aria-label="Back to First Edition">&times;</a>
+  </header>
+  <hr class="fe-hr" />
+
+  <main>
+    <div class="fe-split">
+      <div>
+        <h2>{project.client}</h2>
+      </div>
+      <div class="fe-copy">
+        {project.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+        <p><em>{project.agency}</em></p>
+        {project.extraVideo && (
+          <div style="margin-top: 1.25rem; max-width: 54%;">
+            <video
+              class="fe-video"
+              src={withBase(project.extraVideo.src)}
+              poster={withBase(project.extraVideo.poster)}
+              autoplay
+              muted
+              loop
+              playsinline
+              aria-label={project.extraVideo.alt}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+
+    <div class="fe-blocks">
+      {project.blocks.map((block) => (
+        <section>
+          {block.type === 'grid' && block.hr && <hr class="fe-hr" style="margin-bottom: 1.25rem;" />}
+          {'label' in block && block.label && <p style="margin: 0 0 1rem;">{block.label}</p>}
+
+          {block.type === 'media' && block.item.kind === 'embed' && (
+            <div class="fe-embed">
+              <iframe
+                src={block.item.url}
+                title={block.item.title}
+                loading="lazy"
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowfullscreen
+              />
+            </div>
+          )}
+
+          {block.type === 'media' && block.item.kind === 'image' && (
+            <button
+              type="button"
+              class="fe-img-btn"
+              data-zoom-src={withBase(block.item.src)}
+              data-zoom-alt={block.item.alt}
+            >
+              <img src={withBase(block.item.src)} alt={block.item.alt} loading="lazy" decoding="async" />
+            </button>
+          )}
+
+          {block.type === 'media' && block.item.kind === 'video' && (
+            <video
+              class={`fe-video ${
+                block.item.align === 'center'
+                  ? 'fe-video--centered'
+                  : block.item.align === 'left'
+                    ? 'fe-video--small'
+                    : block.item.align === 'right'
+                      ? 'fe-video--right'
+                      : ''
+              }`}
+              src={withBase(block.item.src)}
+              poster={withBase(block.item.poster)}
+              controls={!block.item.autoplay}
+              autoplay={block.item.autoplay}
+              muted={block.item.autoplay}
+              loop={block.item.autoplay}
+              playsinline
+              preload="metadata"
+              aria-label={block.item.alt}
+            />
+          )}
+
+          {block.type === 'grid' && (
+            <div
+              class="fe-block-grid"
+              style={`--cols: ${block.columns}; --mcols: ${block.mobileCols || 1}; --gap: ${block.gap || '0.75rem'};`}
+            >
+              {block.items.map((item) =>
+                item.kind === 'video' ? (
+                  <video
+                    class="fe-video"
+                    src={withBase(item.src)}
+                    poster={withBase(item.poster)}
+                    autoplay={item.autoplay}
+                    muted={item.autoplay}
+                    loop={item.autoplay}
+                    controls={!item.autoplay}
+                    playsinline
+                    preload="metadata"
+                    aria-label={item.alt}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    class="fe-img-btn"
+                    data-zoom-src={withBase(item.src)}
+                    data-zoom-alt={item.alt}
+                  >
+                    <img src={withBase(item.src)} alt={item.alt} loading="lazy" decoding="async" />
+                  </button>
+                )
+              )}
+            </div>
+          )}
+
+          {block.type === 'note' && (
+            <p style={block.align === 'right' ? 'text-align: right;' : undefined}>{block.text}</p>
+          )}
+        </section>
+      ))}
+    </div>
+  </main>
+</FirstEditionLayout>

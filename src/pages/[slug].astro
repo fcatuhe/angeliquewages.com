@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MediaBlock from '../components/MediaBlock.astro';
+import { projects } from '../data/projects';
+import { siteConfig } from '../data/site';
+import { withBase } from '../lib/url';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const homeUrl = new URL(withBase('/'), Astro.site).toString();
+const pageUrl = new URL(withBase(`/${project.slug}/`), Astro.site).toString();
+const imageUrl = new URL(withBase(project.ogImage), Astro.site).toString();
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: `${project.client} - ${project.headline}`,
+    headline: project.headline,
+    description: project.seoDescription,
+    url: pageUrl,
+    image: imageUrl,
+    genre: project.category,
+    ...(project.year ? { dateCreated: project.year } : {}),
+    creator: {
+      '@type': 'Person',
+      name: siteConfig.name,
+      url: homeUrl,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: homeUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: `${project.client} - ${project.headline}`,
+        item: pageUrl,
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={project.seoTitle}
+  description={project.seoDescription}
+  ogImage={project.ogImage}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="editorial-wrap">
+    <p class="editorial-eyebrow">{project.client}</p>
+    <h1 class="project-headline">{project.headline}</h1>
+
+    <div class="project-copy">
+      <p>
+        {project.copy.map((line, i) => (
+          <>
+            {line}
+            {i < project.copy.length - 1 && <br />}
+          </>
+        ))}
+      </p>
+    </div>
+
+    <div class="project-blocks">
+      {project.blocks.map((block, index) => (
+        <MediaBlock block={block} index={index} />
+      ))}
+    </div>
+
+    <section class="credits-section" aria-labelledby="team-heading">
+      <h2 id="team-heading" class="credits-heading">The team</h2>
+      <ul class="credits-list">
+        {project.team.map((line) => (
+          <li>{line}</li>
+        ))}
+      </ul>
+    </section>
+
+    {project.results && (
+      <section class="credits-section" aria-labelledby="results-heading">
+        <h2 id="results-heading" class="credits-heading">Results</h2>
+        <p class="credits-list">{project.results}</p>
+      </section>
+    )}
+  </article>
+</BaseLayout>

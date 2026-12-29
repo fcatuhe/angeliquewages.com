@@ -1,0 +1,42 @@
+---
+import FirstEditionLayout from '../../layouts/FirstEditionLayout.astro';
+import { firstEditionProjects } from '../../data/firstEdition';
+import { siteConfig } from '../../data/site';
+import { withBase } from '../../lib/url';
+---
+
+<FirstEditionLayout title="Angélique Wages | Word Director">
+  <header class="fe-topbar">
+    <div>
+      <strong>angélique wages</strong> <span class="fe-pronounce">[pʁonounce vahguess]</span>
+    </div>
+    <nav class="fe-topbar-links" aria-label="First edition navigation">
+      <strong><a href={withBase('/first-edition/about/')}>about</a></strong>
+      <span>-</span>
+      <a href={siteConfig.emailNav} aria-label="Email">email</a>
+      <span>-</span>
+      <a href={siteConfig.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a>
+    </nav>
+  </header>
+
+  <hr class="fe-hr" />
+
+  <main>
+    <div class="fe-grid-3">
+      {firstEditionProjects.map((project) => (
+        <a class="fe-card" href={withBase(`/first-edition/${project.slug}/`)}>
+          <div class="fe-card-media">
+            <img src={withBase(project.thumb)} alt={project.caption} loading="lazy" decoding="async" />
+          </div>
+          <div class="fe-card-caption">{project.caption}</div>
+        </a>
+      ))}
+    </div>
+  </main>
+
+  <hr class="fe-hr" />
+
+  <footer class="fe-footer">
+    &copy; 2025 / Angélique Wages / Creative Copywriter / English &amp; French
+  </footer>
+</FirstEditionLayout>

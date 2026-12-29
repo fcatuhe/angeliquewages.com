@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/site';
+import { withBase } from '../lib/url';
+
+const pageUrl = new URL(withBase('/info/'), Astro.site).toString();
+const { info } = siteConfig;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: pageUrl,
+  mainEntity: {
+    '@type': 'Person',
+    name: siteConfig.name,
+    jobTitle: 'Senior Creative Copywriter',
+    url: new URL(withBase('/'), Astro.site).toString(),
+    sameAs: [siteConfig.linkedin],
+    knowsLanguage: ['French', 'English', 'German'],
+  },
+};
+---
+
+<BaseLayout
+  title="Info / Angelique Wages / Creative Copywriter EN-FR"
+  description="About Angelique Wages, bilingual FR/EN/DE senior creative copywriter and concepter in Paris. Experience at TBWA Paris, Media.Monks Paris, and Jung von Matt."
+  jsonLd={jsonLd}
+>
+  <article class="editorial-wrap">
+    <p class="editorial-eyebrow">{info.eyebrow}</p>
+    <h1 class="project-headline">{info.headline}</h1>
+
+    <div class="project-copy">
+      {info.paragraphs.map((p) => (
+        <p set:html={p.replace(/\n/g, '<br />')} />
+      ))}
+      <p>
+        I'm always curious about new opportunities. If you want to chat, simply drop me a message{' '}
+        <a href={siteConfig.emailContact}>here</a>.
+      </p>
+    </div>
+
+    <section class="credits-section credits-section--cv" aria-labelledby="cv-heading">
+      <h2 id="cv-heading" class="credits-heading">CV</h2>
+      <ul class="cv-list">
+        {info.cv.map((entry) => (
+          <li>
+            {entry.company}<br />
+            {entry.role}<br />
+            {entry.dates}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="credits-section" aria-labelledby="experience-heading">
+      <h2 id="experience-heading" class="credits-heading">Experience</h2>
+      <div class="project-copy">
+        <p>
+          {info.experience.map((row, idx) => (
+            <>
+              {row.sector}: {row.brands}
+              {idx < info.experience.length - 1 && <br />}
+            </>
+          ))}
+        </p>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

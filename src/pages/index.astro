@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/site';
+import { homepageSections } from '../data/projects';
+import { withBase } from '../lib/url';
+
+const siteUrl = new URL(withBase('/'), Astro.site).toString();
+
+function thumbSrcSet(src: string): string {
+  const name = src.replace(/^\/media\/images\//, '').replace(/\.webp$/, '');
+  return `${withBase(`/media/thumbs/${name}-480w.webp`)} 480w, ${withBase(`/media/thumbs/${name}-960w.webp`)} 960w`;
+}
+
+function thumbSrc(src: string): string {
+  const name = src.replace(/^\/media\/images\//, '').replace(/\.webp$/, '');
+  return withBase(`/media/thumbs/${name}-960w.webp`);
+}
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    '@id': `${siteUrl}#person`,
+    name: siteConfig.name,
+    jobTitle: 'Senior Creative Copywriter EN / FR',
+    description: siteConfig.description,
+    url: siteUrl,
+    sameAs: [siteConfig.linkedin],
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Paris',
+      addressCountry: 'FR',
+    },
+    knowsLanguage: ['French', 'English', 'German'],
+    worksFor: {
+      '@type': 'Organization',
+      name: 'TBWA Paris',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: siteConfig.name,
+    url: siteUrl,
+    description: siteConfig.description,
+    author: { '@id': `${siteUrl}#person` },
+  },
+];
+---
+
+<BaseLayout jsonLd={jsonLd} preloadImage="/media/videos/ioniq-cut-P32269-poster.webp">
+  <div class="home-wrap">
+    <section class="hero" aria-label="Introduction">
+      <h1 class="brand-name">{siteConfig.displayName}</h1>
+      <p class="hero-tagline">{siteConfig.tagline}</p>
+    </section>
+
+    {homepageSections.map((section, sIdx) => (
+      <section class="portfolio-section" aria-labelledby={`section-${sIdx}`}>
+        <h2 id={`section-${sIdx}`} class="section-heading">{section.title}</h2>
+        <div
+          class={section.layout === 'columnized' ? 'gallery-columnized' : 'gallery-grid'}
+          style={section.columns ? `--cols: ${section.columns}; --gap: 0.45rem;` : undefined}
+        >
+          {section.items.map((item, iIdx) => {
+            const aboveFold = sIdx === 0 && iIdx < 3;
+            const lazyVideo = item.media.kind === 'video' && !aboveFold;
+            const mediaContent =
+              item.media.kind === 'video' ? (
+                <div class={`tile-media ${item.span ? 'tile-media--auto' : ''}`} style={item.media.frame ? `--frame: ${item.media.frame};` : undefined}>
+                  <video
+                    src={lazyVideo ? undefined : withBase(item.media.src)}
+                    data-src={lazyVideo ? withBase(item.media.src) : undefined}
+                    poster={withBase(item.media.poster)}
+                    width={item.media.width}
+                    height={item.media.height}
+                    autoplay={!lazyVideo}
+                    loop
+                    muted
+                    playsinline
+                    preload={lazyVideo ? 'none' : 'metadata'}
+                    data-autoplay-video
+                    aria-label={item.media.alt}
+                  />
+                </div>
+              ) : (
+                <div class="tile-media" style={item.media.frame ? `--frame: ${item.media.frame};` : undefined}>
+                  <img
+                    src={thumbSrc(item.media.src)}
+                    srcset={thumbSrcSet(item.media.src)}
+                    sizes="(max-width: 768px) 80vw, 320px"
+                    alt={item.media.alt}
+                    width={item.media.width}
+                    height={item.media.height}
+                    loading={aboveFold ? 'eager' : 'lazy'}
+                    decoding="async"
+                    style={item.media.objectPosition ? `object-position: ${item.media.objectPosition};` : undefined}
+                  />
+                </div>
+              );
+
+            if (item.slug) {
+              return (
+                <a class="tile" href={withBase(`/${item.slug}/`)} aria-label={item.title}>
+                  {mediaContent}
+                </a>
+              );
+            }
+
+            return (
+              <div class="tile">
+                <button
+                  type="button"
+                  class="tile-zoom-btn"
+                  data-zoom-src={withBase(item.media.src)}
+                  data-zoom-alt={item.media.alt}
+                  aria-label={`Zoom ${item.title}`}
+                >
+                  {mediaContent}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+
+    <section class="home-bio" aria-labelledby="bio-heading">
+      <h2 id="bio-heading" class="home-bio-headline">Creative ideas. In two languages.</h2>
+      <p class="home-bio-copy">
+        Hello I’m Angélique<br />
+        FR/EN copywriter based in Paris.<br />
+        I deliver impactful culture-proofed concepts that resonate across human beings.
+      </p>
+      <a class="home-bio-cta" href={siteConfig.emailContact}>Say hi</a>
+
+      <div class="brands-block">
+        <p class="brands-label">Brands I’ve worked for:</p>
+        <div class="marquee" aria-label="Brands I have worked for">
+          <div class="marquee-track">
+            <span class="marquee-item">{siteConfig.brands.join('  ')}</span>
+            <span class="marquee-item" aria-hidden="true">{siteConfig.brands.join('  ')}</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="pronunciation">{siteConfig.pronunciation}</p>
+    </section>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const videos = Array.from(document.querySelectorAll('video[data-autoplay-video]'));
+
+      if (reduced) {
+        videos.forEach((v) => {
+          v.removeAttribute('autoplay');
+          v.pause();
+        });
+        return;
+      }
+
+      const lazy = videos.filter((v) => v.dataset.src);
+      if (!lazy.length) return;
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const v = entry.target;
+            if (!(v instanceof HTMLVideoElement)) return;
+            if (entry.isIntersecting) {
+              if (!v.src && v.dataset.src) {
+                v.src = v.dataset.src;
+                v.load();
+              }
+              v.play().catch(() => {});
+            } else {
+              v.pause();
+            }
+          });
+        },
+        { rootMargin: '200px 0px' }
+      );
+
+      lazy.forEach((v) => io.observe(v));
+    })();
+  </script>
+</BaseLayout>

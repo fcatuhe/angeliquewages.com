@@ -1,0 +1,17 @@
+---
+import { siteConfig } from '../data/site';
+import { withBase } from '../lib/url';
+
+const currentPath = Astro.url.pathname;
+const homeHref = withBase('/');
+const infoHref = withBase('/info/');
+---
+
+<header class="site-nav" role="banner">
+  <nav aria-label="Primary navigation">
+    <a href={homeHref} aria-current={currentPath === homeHref ? 'page' : undefined}>Home</a>
+    <a href={infoHref} aria-current={currentPath === infoHref ? 'page' : undefined}>Info</a>
+    <a href={siteConfig.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <a href={siteConfig.emailNav}>Email</a>
+  </nav>
+</header>
