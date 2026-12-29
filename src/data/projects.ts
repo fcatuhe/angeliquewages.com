@@ -32,7 +32,6 @@ export type MediaItem = ImageMedia | VideoMedia | EmbedMedia;
 
 export interface HomepageItem {
   slug?: string;
-  zoomable?: boolean;
   title: string;
   span?: number;
   media: ImageMedia | VideoMedia;
@@ -250,7 +249,6 @@ export const homepageSections: HomepageSection[] = [
         }
       },
       {
-        "zoomable": true,
         "title": "Air France - /imaginez Los Angeles",
         "media": {
           "kind": "image",

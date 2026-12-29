@@ -198,6 +198,15 @@ main {
   cursor: pointer;
 }
 
+.tile--static {
+  cursor: default;
+}
+
+.tile--static:hover img,
+.tile--static:hover video {
+  transform: none;
+}
+
 .tile-media {
   position: relative;
   width: 100%;
@@ -220,16 +229,6 @@ main {
 .tile:hover img,
 .tile:hover video {
   transform: scale(1.02);
-}
-
-.tile-zoom-btn {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: zoom-in;
-  text-align: left;
 }
 
 /* Homepage Bio & Marquee */

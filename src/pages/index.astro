@@ -107,19 +107,7 @@ const jsonLd = [
               );
             }
 
-            return (
-              <div class="tile">
-                <button
-                  type="button"
-                  class="tile-zoom-btn"
-                  data-zoom-src={withBase(item.media.src)}
-                  data-zoom-alt={item.media.alt}
-                  aria-label={`Zoom ${item.title}`}
-                >
-                  {mediaContent}
-                </button>
-              </div>
-            );
+            return <div class="tile tile--static">{mediaContent}</div>;
           })}
         </div>
       </section>
